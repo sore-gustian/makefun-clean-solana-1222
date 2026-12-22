@@ -51,7 +51,11 @@ await runBars({
       })
       .sort((a, b) => b.score - a.score);
     const breadth = ranked.filter((x) => x.mom24 > 0).length;
-    const deployBps = BigInt(Math.round((breadth / Math.max(ranked.length, 1)) * 9200));
+    // Breadth floor: with fewer than three of seven trending up,
+    // the tape is hostile and the book holds cash entirely rather
+    // than deploying a token slice into a falling market.
+    const deployBps =
+      breadth < 3 ? 0n : BigInt(Math.round((breadth / Math.max(ranked.length, 1)) * 9200));
     const scored = ranked.filter((x) => x.score > 0.002).slice(0, 3);
     const wanted = new Set(scored.map((x) => x.symbol));
     for (const [symbol, p] of state.positions) {
